@@ -1,0 +1,7 @@
+Before Image optimization
+back-end      874MB
+front-end      681MB
+
+After Image optimization
+back-end           117MB
+front-end           131MB

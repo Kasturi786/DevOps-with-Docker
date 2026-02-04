@@ -1,0 +1,23 @@
+FROM node:16-alpine
+
+# Create app directory
+WORKDIR /usr/src/app
+
+# Copy application files
+COPY ./example-frontend/ ./
+
+RUN addgroup -S appgroup && \
+    adduser -S appuser -G appgroup && \
+    npm install && \
+    npm run build && \
+    npm install -g serve && \
+    chown -R appuser:appgroup /usr/src/app
+
+# Switch to the non-root user
+USER appuser
+
+# Expose the port the app runs on
+EXPOSE 5000
+
+# Command to run the app
+CMD ["serve", "-s", "-l", "5000", "build"]

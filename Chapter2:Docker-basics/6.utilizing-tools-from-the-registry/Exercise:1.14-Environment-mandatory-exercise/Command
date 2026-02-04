@@ -1,0 +1,7 @@
+Command :
+build: 
+- docker buildx build -t front-end -f FrontendDockerfile .
+- docker buildx build -t back-end -f BackendDockerfile .
+run :
+- docker run --name=frontend -p 5000:5000 front-end
+- docker run --name=backend -p 8080:8080 back-end

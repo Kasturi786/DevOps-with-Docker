@@ -1,0 +1,41 @@
+# Use Ubuntu as the base image
+FROM ubuntu:latest
+ 
+ENV GO_VERSION=1.16
+
+WORKDIR /app
+
+COPY ./example-backend/ .
+
+RUN apt-get update && \
+    apt-get install -y \
+    curl \
+    tar \
+    gcc \
+    adduser && \
+    adduser --disabled-password --gecos "" appuser && \
+    curl -LO https://golang.org/dl/go${GO_VERSION}.linux-amd64.tar.gz && \
+    tar -C /usr/local -xzf go${GO_VERSION}.linux-amd64.tar.gz && \
+    rm go${GO_VERSION}.linux-amd64.tar.gz && \
+    apt-get purge -y --auto-remove curl && \
+    rm -rf /var/lib/apt/lists/* && \
+    chown -R appuser:appuser /app
+
+# Set Go environment variables
+ENV PATH="/usr/local/go/bin:${PATH}"
+
+# Switch to the non-root user
+USER appuser
+
+# Build the project
+RUN go build
+
+# Test the project
+RUN go test ./...
+
+# Expose default port
+EXPOSE 8080
+
+# Run the project
+CMD ["./server"]
+

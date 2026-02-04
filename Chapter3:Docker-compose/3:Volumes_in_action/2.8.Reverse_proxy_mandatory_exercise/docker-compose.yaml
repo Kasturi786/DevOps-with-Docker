@@ -1,0 +1,51 @@
+services:
+  frontservice:
+    image: front-end
+    command: /bin/sh -c "npm run build && serve -s -l 5000 build"
+    environment:
+      - REACT_APP_BACKEND_URL=http://172.28.175.202:8000/
+    ports:
+      - 5000:5000
+    container_name: frontend
+    depends_on:
+      - backendservice
+
+  backendservice:
+    image: back-end
+    environment:
+      - REQUEST_ORIGIN=http://172.28.175.202
+      - REDIS_HOST=172.28.175.202
+      - POSTGRES_HOST=172.28.175.202
+    container_name: backend
+    ports:
+      - 8000:8080
+    depends_on:
+      - redis
+      - postgres
+
+  redis:
+    image: redis:latest
+    restart: unless-stopped
+    ports:
+      - 6379:6379
+
+  postgres:
+    image: postgres:latest
+    #user: 1000:1000
+    restart: unless-stopped
+    volumes:
+      - ./database:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DATABASE=postgres
+    ports:
+      - 5432:5432
+  
+  nginx:
+    image: nginx:latest
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf
+    ports:
+      - 80:80
+          

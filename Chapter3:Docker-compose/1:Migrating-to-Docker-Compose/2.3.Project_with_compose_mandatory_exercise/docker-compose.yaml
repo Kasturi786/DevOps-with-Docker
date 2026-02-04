@@ -1,0 +1,18 @@
+services:
+  frontservice:
+    image: front-end
+    command: /bin/sh -c "npm run build && serve -s -l 5000 build"
+    environment:
+      - REACT_APP_BACKEND_URL=http://172.26.26.16:8080/
+    ports:
+      - 5000:5000
+    container_name: frontend
+    depends_on:
+      - backendservice
+  backendservice:
+    image: back-end
+    environment:
+      - REQUEST_ORIGIN=http://172.26.26.16:5000
+    container_name: backend
+    ports:
+      - 8080:8080
